@@ -64,7 +64,7 @@ const ProjectDetailsPage = () => {
     <div className="project-details-page" style={{ paddingTop: '6rem', minHeight: '80vh', backgroundColor: 'var(--bg-color)' }}>
       {/* Detail Hero Section */}
       <section className="hero hero--details" style={{paddingTop: '2rem', paddingBottom: '4rem'}}>
-        <div className="hero-content" data-reveal>
+        <div className="hero-content">
           <button onClick={() => navigate(-1)} style={{marginBottom: '2rem', color: 'var(--text-secondary)', fontSize: '0.9rem'}}>&larr; Go Back</button>
           <p className="subtitle">{project.category}</p>
           <h1 className="title" style={{fontSize: '3rem', marginBottom: '1rem'}}>{project.name}</h1>
@@ -80,8 +80,8 @@ const ProjectDetailsPage = () => {
 
       {/* Gallery Section */}
       <section className="story story--details" style={{flexDirection: 'column', alignItems: 'flex-start', paddingBottom: '6rem'}}>
-        <h2 className="title" style={{marginBottom: '2rem', fontSize: '2rem'}} data-reveal>GALLERY</h2>
-        <div style={{position: 'relative', width: '100%', borderRadius: '8px', overflow: 'hidden', backgroundColor: 'var(--bg-lighter)'}} data-reveal data-parallax="0.08">
+        <h2 className="title" style={{marginBottom: '2rem', fontSize: '2rem'}}>GALLERY</h2>
+        <div style={{position: 'relative', width: '100%', borderRadius: '8px', overflow: 'hidden', backgroundColor: 'var(--bg-lighter)'}}>
           <div style={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', height: '65vh', maxHeight: '700px', overflow: 'hidden' }}>
             {currentImage && (
               <>

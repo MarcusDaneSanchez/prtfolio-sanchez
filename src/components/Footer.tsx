@@ -3,7 +3,7 @@ import { HashLink } from 'react-router-hash-link';
 
 const Footer = () => {
   return (
-    <footer className="footer" data-reveal>
+    <footer className="footer">
       <div className="footer-top">
         <div className="footer-logo">M.D. SANCHEZ</div>
         <div className="footer-links">

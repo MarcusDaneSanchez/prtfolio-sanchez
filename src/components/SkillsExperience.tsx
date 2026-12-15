@@ -50,12 +50,12 @@
 
   return (
     <section className="services" id="skills">
-      <div className="services-content" data-reveal style={{ ['--reveal-delay' as string]: '80ms' }}>
+      <div className="services-content">
         <p className="subtitle">TECHNICAL EXPERTISE</p>
         <h2 className="title">SKILLS & TECHNOLOGIES</h2>
         <ul className="services-list">
           {skills.map((skill, idx) => (
-            <li key={idx} className="service-item" data-reveal style={{ ['--reveal-delay' as string]: `${160 + idx * 80}ms` }}>
+            <li key={idx} className="service-item">
               <div className="service-heading">
                 <span className="service-index">0{idx + 1}</span>
                 <div>
@@ -86,7 +86,7 @@
           ))}
         </ul>
       </div>
-      <div className="services-image" data-parallax="0.09" data-reveal style={{ ['--reveal-delay' as string]: '180ms' }}>
+      <div className="services-image">
         <img src="https://images.unsplash.com/photo-1618331835717-801e976710b2?w=600&h=800&fit=crop" alt="Experience" />
         <div className="japanese-text">
           <h1>技術</h1>

@@ -95,7 +95,7 @@ export const projectsData: Project[] = [
 
   {
     id: 5,
-    name: "Digital Art & Design",
+    name: "Graphic/Digital Art & Design",
     category: "Freelance Commissions",
     role: "Visual Designer",
     image: artThumb,

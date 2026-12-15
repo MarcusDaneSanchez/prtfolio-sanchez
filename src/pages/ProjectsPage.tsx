@@ -10,14 +10,14 @@ const ProjectsPage = () => {
   return (
     <div className="projects-page" style={{ paddingTop: '6rem', minHeight: '80vh', backgroundColor: 'var(--bg-color)' }}>
       <section className="bestsellers" style={{paddingTop: '2rem'}}>
-        <div className="bestsellers-header" data-reveal>
+        <div className="bestsellers-header">
           <h2 className="title">ALL PROJECTS</h2>
         </div>
         <div className="product-grid">
           {projectsData.map((project) => (
-            <div key={project.id} className="product-card" data-reveal style={{ ['--reveal-delay' as string]: `${projectsData.indexOf(project) * 70}ms` }}>
+            <div key={project.id} className="product-card">
               <Link to={`/projects/${project.id}`} style={{display: 'block'}}>
-                <div className="product-image-container" style={{position: 'relative'}} data-parallax="0.05">
+                <div className="product-image-container" style={{position: 'relative'}}>
                   {project.name !== 'Digital Art & Design' && (
                     <div style={{
                       position: 'absolute', top: '10px', left: '10px', 
