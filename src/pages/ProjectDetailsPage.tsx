@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { projectsData } from '../data/projects';
 
@@ -7,7 +7,11 @@ const ProjectDetailsPage = () => {
   const navigate = useNavigate();
   const project = projectsData.find(p => p.id === Number(id));
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [galleryMode, setGalleryMode] = useState<'slideshow' | 'gallery'>('slideshow');
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const lightboxCloseButtonRef = useRef<HTMLButtonElement>(null);
   const currentImage = project?.images[currentImageIndex];
+  const isLightboxOpen = lightboxIndex !== null;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -15,10 +19,42 @@ const ProjectDetailsPage = () => {
 
   useEffect(() => {
     setCurrentImageIndex(0);
+    setGalleryMode('slideshow');
+    setLightboxIndex(null);
   }, [id]);
 
   useEffect(() => {
-    if (!project || project.images.length <= 1) return;
+    if (!isLightboxOpen || !project) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    document.body.style.overflow = 'hidden';
+    lightboxCloseButtonRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setLightboxIndex(null);
+      } else if (event.key === 'ArrowRight') {
+        setLightboxIndex((index) => index === null ? null : (index + 1) % project.images.length);
+      } else if (event.key === 'ArrowLeft') {
+        setLightboxIndex((index) => index === null
+          ? null
+          : (index - 1 + project.images.length) % project.images.length);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus();
+    };
+  }, [isLightboxOpen, project]);
+
+  useEffect(() => {
+    if (!project || project.images.length <= 1 || galleryMode !== 'slideshow') return;
     
     const interval = setInterval(() => {
       setCurrentImageIndex((prevIndex) => 
@@ -27,15 +63,15 @@ const ProjectDetailsPage = () => {
     }, 3000); // 3 seconds auto next
     
     return () => clearInterval(interval);
-  }, [project]);
+  }, [galleryMode, project]);
 
   useEffect(() => {
-    if (!project || project.images.length <= 1) return;
+    if (!project || project.images.length <= 1 || galleryMode !== 'slideshow') return;
 
     const nextImageIndex = (currentImageIndex + 1) % project.images.length;
     const nextImage = new Image();
     nextImage.src = project.images[nextImageIndex];
-  }, [currentImageIndex, project]);
+  }, [currentImageIndex, galleryMode, project]);
 
   const nextImage = () => {
     if (!project) return;
@@ -80,73 +116,145 @@ const ProjectDetailsPage = () => {
 
       {/* Gallery Section */}
       <section className="story story--details" style={{flexDirection: 'column', alignItems: 'flex-start', paddingBottom: '6rem'}}>
-        <h2 className="title" style={{marginBottom: '2rem', fontSize: '2rem'}}>GALLERY</h2>
-        <div style={{position: 'relative', width: '100%', borderRadius: '8px', overflow: 'hidden', backgroundColor: 'var(--bg-lighter)'}}>
-          <div style={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', height: '65vh', maxHeight: '700px', overflow: 'hidden' }}>
-            {currentImage && (
-              <>
-                <div style={{
-                  position: 'absolute', top: '-10%', left: '-10%', right: '-10%', bottom: '-10%',
-                  backgroundImage: `url("${currentImage}")`, backgroundSize: 'cover', backgroundPosition: 'center',
-                  filter: 'blur(20px) brightness(0.4)', zIndex: 0
-                }} />
-                <img
-                  src={currentImage}
-                  alt={`${project.name} preview ${currentImageIndex + 1}`}
-                  loading="eager"
-                  decoding="async"
-                  style={{maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', zIndex: 1, boxShadow: '0 10px 30px rgba(0,0,0,0.5)'}}
-                />
-              </>
+        <div className="project-gallery-header">
+          <h2 className="title">GALLERY</h2>
+          <div className="project-gallery-mode" role="group" aria-label="Gallery view mode">
+            <button
+              type="button"
+              aria-pressed={galleryMode === 'slideshow'}
+              className={galleryMode === 'slideshow' ? 'is-active' : ''}
+              onClick={() => setGalleryMode('slideshow')}
+            >
+              Slideshow
+            </button>
+            <button
+              type="button"
+              aria-pressed={galleryMode === 'gallery'}
+              className={galleryMode === 'gallery' ? 'is-active' : ''}
+              onClick={() => setGalleryMode('gallery')}
+            >
+              Gallery
+            </button>
+          </div>
+        </div>
+
+        {galleryMode === 'slideshow' ? (
+          <div className="project-slideshow">
+            <div className="project-slideshow-stage">
+              {currentImage && (
+                <>
+                  <div className="project-slideshow-backdrop" style={{ backgroundImage: `url("${currentImage}")` }} aria-hidden="true" />
+                  <img
+                    className="project-slideshow-image"
+                    src={currentImage}
+                    alt={`${project.name} preview ${currentImageIndex + 1}`}
+                    loading="eager"
+                    decoding="async"
+                  />
+                </>
+              )}
+              {project.images.length > 1 && (
+                <>
+                  <button className="project-slideshow-arrow is-previous" type="button" onClick={prevImage} aria-label="Previous image">
+                    &#10094;
+                  </button>
+                  <button className="project-slideshow-arrow is-next" type="button" onClick={nextImage} aria-label="Next image">
+                    &#10095;
+                  </button>
+                </>
+              )}
+            </div>
+            {project.images.length > 1 && (
+              <div className="project-slideshow-footer">
+                <span>{String(currentImageIndex + 1).padStart(2, '0')} / {String(project.images.length).padStart(2, '0')}</span>
+                <div className="project-slideshow-dots" aria-label="Choose slideshow image">
+                  {project.images.map((_, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      className={currentImageIndex === index ? 'is-active' : ''}
+                      onClick={() => setCurrentImageIndex(index)}
+                      aria-label={`Go to image ${index + 1}`}
+                      aria-current={currentImageIndex === index ? 'true' : undefined}
+                    />
+                  ))}
+                </div>
+              </div>
             )}
           </div>
-          
+        ) : (
+          <div className="project-gallery-grid">
+            {project.images.map((image, index) => (
+              <button
+                className="project-gallery-tile"
+                key={image}
+                type="button"
+                onClick={() => {
+                  setCurrentImageIndex(index);
+                  setLightboxIndex(index);
+                }}
+                aria-label={`View image ${index + 1} fullscreen`}
+              >
+                <img src={image} alt={`${project.name} gallery image ${index + 1}`} loading="lazy" decoding="async" />
+                <span>{String(index + 1).padStart(2, '0')}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+      {lightboxIndex !== null && project.images[lightboxIndex] && (
+        <div
+          className="project-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${project.name} image viewer`}
+          onClick={() => setLightboxIndex(null)}
+        >
+          <button
+            ref={lightboxCloseButtonRef}
+            className="project-lightbox-close"
+            type="button"
+            aria-label="Close fullscreen image"
+            onClick={() => setLightboxIndex(null)}
+          >
+            &times;
+          </button>
           {project.images.length > 1 && (
-            <>
-              <button 
-                onClick={prevImage}
-                style={{
-                  position: 'absolute', top: '50%', left: '1rem', transform: 'translateY(-50%)',
-                  background: 'rgba(0, 0, 0, 0.5)', color: 'white', border: 'none', 
-                  borderRadius: '50%', width: '40px', height: '40px', cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', zIndex: 10
-                }}
-              >
-                &#10094;
-              </button>
-              <button 
-                onClick={nextImage}
-                style={{
-                  position: 'absolute', top: '50%', right: '1rem', transform: 'translateY(-50%)',
-                  background: 'rgba(0, 0, 0, 0.5)', color: 'white', border: 'none', 
-                  borderRadius: '50%', width: '40px', height: '40px', cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', zIndex: 10
-                }}
-              >
-                &#10095;
-              </button>
-              
-              <div style={{
-                position: 'absolute', bottom: '1rem', left: '50%', transform: 'translateX(-50%)',
-                display: 'flex', gap: '0.5rem', zIndex: 10
-              }}>
-                {project.images.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setCurrentImageIndex(index)}
-                    style={{
-                      width: '10px', height: '10px', borderRadius: '50%', border: 'none',
-                      background: currentImageIndex === index ? 'white' : 'rgba(255, 255, 255, 0.5)',
-                      cursor: 'pointer', padding: 0
-                    }}
-                    aria-label={`Go to image ${index + 1}`}
-                  />
-                ))}
-              </div>
-            </>
+            <button
+              className="project-lightbox-arrow is-previous"
+              type="button"
+              aria-label="Previous image"
+              onClick={(event) => {
+                event.stopPropagation();
+                setLightboxIndex((index) => index === null ? null : (index - 1 + project.images.length) % project.images.length);
+              }}
+            >
+              &#10094;
+            </button>
+          )}
+          <figure className="project-lightbox-content" onClick={(event) => event.stopPropagation()}>
+            <img
+              src={project.images[lightboxIndex]}
+              alt={`${project.name} gallery image ${lightboxIndex + 1}`}
+              decoding="async"
+            />
+            <figcaption>{String(lightboxIndex + 1).padStart(2, '0')} / {String(project.images.length).padStart(2, '0')}</figcaption>
+          </figure>
+          {project.images.length > 1 && (
+            <button
+              className="project-lightbox-arrow is-next"
+              type="button"
+              aria-label="Next image"
+              onClick={(event) => {
+                event.stopPropagation();
+                setLightboxIndex((index) => index === null ? null : (index + 1) % project.images.length);
+              }}
+            >
+              &#10095;
+            </button>
           )}
         </div>
-      </section>
+      )}
     </div>
   );
 };

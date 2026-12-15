@@ -26,6 +26,10 @@ import art4 from '../assets/Projects/Digital Art/Gallery/The Meme Battleground.p
 import art5 from '../assets/Projects/Digital Art/Gallery/The VIP Gold Mine.png';
 import art6 from '../assets/Projects/Digital Art/Gallery/Valo D.png';
 import art7 from '../assets/Projects/Digital Art/Gallery/Valo F.png';
+import holidayDining from '../assets/Projects/Digital Art/Gallery/5.png';
+import fallSavings from '../assets/Projects/Digital Art/Gallery/MAIN Ashley October Organic Posts 2026.png';
+import holidayBedroom from '../assets/Projects/Digital Art/Gallery/18.png';
+import comfortSeason from '../assets/Projects/Digital Art/Gallery/MAIN Ashley November Organic Posts 2026.png';
 
 export interface Project {
   id: number;
@@ -103,6 +107,6 @@ export const projectsData: Project[] = [
       "Creates custom digital artworks tailored to client concepts and project timelines using Photoshop and Clip Studio Paint.",
     fullDescription:
       "Ongoing freelance endeavor producing high-tier structural art commissions, branding pieces, and custom visual illustrations. Utilizing an array of creative suites (Clip Studio Paint, Adobe Photoshop, Figma), I bring complex creative briefs to fruition tightly anchored to client concepts and deadlines.",
-    images: [art1, art2, art3, art4, art5, art6, art7],
+    images: [art1, art2, art3, art4, art5, art6, art7, holidayDining, fallSavings, holidayBedroom, comfortSeason],
   },
 ];

@@ -2,7 +2,7 @@
 import sideImg from '../assets/My Pictures/Side.jpeg';
 import centerImg from '../assets/My Pictures/Center.jpeg';
 import side2Img from '../assets/My Pictures/Side2.jpeg';
-import cvPdf from '../assets/Sanchez, Marcus Dane Resurreccion_Resume.pdf';
+import cvPdf from '../assets/Sanchez, Marcus Dane Resurreccion_CV.pdf';
 
 const Hero = () => {
   const heroImagesRef = useRef<HTMLDivElement>(null);
