@@ -38,12 +38,13 @@
     },
     {
       title: 'Tools & Workflow',
-      desc: 'Git, GitHub, Docker, Vercel',
+      desc: 'Git, GitHub, Docker, Vercel, HubSpot',
       tools: [
         ['Git', 'git'],
         ['GitHub', 'github'],
         ['Docker', 'docker'],
         ['Vercel', 'vercel'],
+        ['HubSpot', 'hubspot'],
       ],
     },
   ];
